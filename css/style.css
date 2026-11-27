@@ -367,3 +367,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .terms p { margin: 0; color: var(--muted); line-height: 1.55; }
 .terms__foot { position: sticky; bottom: 0; padding: 12px 20px 16px; background: var(--surface); border-top: 1px solid var(--line); }
 .preorder-note { max-width: 360px; margin-top: 12px; }
+
+/* Credit line */
+.credit {
+  max-width: 720px; margin: 28px auto 8px; padding: 14px 16px 0; text-align: center;
+  font-size: 12px; letter-spacing: .02em; color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.credit strong { color: var(--text); font-weight: 700; }
