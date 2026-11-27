@@ -1,0 +1,12 @@
+# Large design originals (10–17 MB each). Web-sized copies live in assets/img/.
+/*.png
+/*.jpg
+/*.jpeg
+/*.psd
+/*.ai
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

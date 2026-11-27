@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e11">
+  <title>Pentacore Jersey — Order</title>
+  <meta name="description" content="Order the official Pentacore jersey — SULAM FSKM UiTM Jasin 2026/2027.">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="demo-banner" id="demoBanner" hidden>Demo mode — orders are not saved. Set <code>endpoint</code> in js/config.js.</div>
+
+  <header class="top">
+    <img src="assets/img/logo.png" alt="Pentacore logo" class="top__logo" width="56" height="56">
+    <div class="top__text">
+      <h1 class="top__title">PENTACORE</h1>
+      <p class="top__sub" id="eventName"></p>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Order progress">
+    <ol>
+      <li data-step="0"><span>1</span>Jersey</li>
+      <li data-step="1"><span>2</span>Details</li>
+      <li data-step="2"><span>3</span>Pay</li>
+      <li data-step="3"><span>4</span>Receipt</li>
+    </ol>
+  </nav>
+
+  <main class="steps" id="steps">
+
+    <!-- STEP 1: PRODUCTS -->
+    <section class="step" data-step="0" aria-labelledby="h-products">
+      <div class="hero">
+        <img src="assets/img/poster.jpg" alt="Pentacore jersey poster — Project Netizen Hero, short and long sleeve" width="1200" height="1112" id="poster">
+      </div>
+      <div class="preorder" id="preorderBox"></div>
+      <h2 id="h-products" class="step__title">Choose your jersey</h2>
+      <div id="productList" class="products"></div>
+
+      <div class="cart" id="cart" hidden>
+        <h3 class="cart__title">Your cart</h3>
+        <ul id="cartList" class="cart__list"></ul>
+      </div>
+    </section>
+
+    <!-- STEP 2: DETAILS -->
+    <section class="step" data-step="1" aria-labelledby="h-details" hidden>
+      <h2 id="h-details" class="step__title">Your details</h2>
+      <form id="detailsForm" novalidate>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" autocomplete="name" required>
+          <p class="field__err"></p>
+        </div>
+        <div class="field">
+          <label for="f-phone">WhatsApp number</label>
+          <div class="input-prefix"><span>+60</span><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="12 345 6789" required></div>
+          <p class="field__err"></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email <em>(optional)</em></label>
+          <input id="f-email" name="email" type="email" autocomplete="email">
+          <p class="field__err"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>How do you want to receive it?</legend>
+          <div class="choice-grid" id="fulfilmentChoices"></div>
+        </fieldset>
+
+        <div id="addressFields" class="address" hidden>
+          <div class="field">
+            <label for="f-addr1">Address line 1</label>
+            <input id="f-addr1" name="addr1" autocomplete="address-line1">
+            <p class="field__err"></p>
+          </div>
+          <div class="field">
+            <label for="f-addr2">Address line 2 <em>(optional)</em></label>
+            <input id="f-addr2" name="addr2" autocomplete="address-line2">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-postcode">Postcode</label>
+              <input id="f-postcode" name="postcode" inputmode="numeric" maxlength="5" autocomplete="postal-code">
+              <p class="field__err"></p>
+            </div>
+            <div class="field">
+              <label for="f-city">City</label>
+              <input id="f-city" name="city" autocomplete="address-level2">
+              <p class="field__err"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-state">State</label>
+            <select id="f-state" name="state" autocomplete="address-level1"></select>
+            <p class="field__err"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-notes">Notes <em>(optional)</em></label>
+          <textarea id="f-notes" name="notes" rows="3" placeholder="Custom requests, e.g. name or number printing"></textarea>
+        </div>
+
+        <div class="field" id="termsField">
+          <label class="check check--terms">
+            <input type="checkbox" name="terms" id="f-terms">
+            <span>I understand this is a <strong>pre-order</strong> (production starts after orders close) and I agree to the <button type="button" class="link" data-terms>Terms &amp; Conditions</button>.</span>
+          </label>
+          <p class="field__err"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 3: PAYMENT -->
+    <section class="step" data-step="2" aria-labelledby="h-pay" hidden>
+      <h2 id="h-pay" class="step__title">Scan &amp; pay</h2>
+      <div class="pay">
+        <p class="pay__amount">You're paying <strong id="payTotal"></strong></p>
+        <ul class="pay__summary" id="paySummary"></ul>
+
+        <div class="orderid">
+          <span class="orderid__label">Your order ID</span>
+          <div class="orderid__row">
+            <code id="orderId"></code>
+            <button type="button" class="btn btn--ghost btn--sm" id="copyId">Copy</button>
+          </div>
+          <p class="orderid__hint">Put this ID in the <strong>payment reference / recipient reference</strong> so we can match your payment.</p>
+        </div>
+
+        <figure class="qr">
+          <img id="qrImg" alt="DuitNow QR code for payment" width="280" height="280">
+          <figcaption id="qrCaption"></figcaption>
+        </figure>
+        <button type="button" class="btn btn--ghost" id="saveQr">Save QR to phone</button>
+        <ol class="pay__how">
+          <li>Save the QR, or screenshot it.</li>
+          <li>Open your banking or e-wallet app → <em>Scan / DuitNow QR</em> → pick the image from your gallery.</li>
+          <li>Pay the exact amount with your order ID as the reference.</li>
+          <li>Screenshot or save the receipt — you'll upload it next.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- STEP 4: RECEIPT -->
+    <section class="step" data-step="3" aria-labelledby="h-receipt" hidden>
+      <h2 id="h-receipt" class="step__title">Upload your receipt</h2>
+      <p class="muted">Order <strong class="js-orderid"></strong> · <strong class="js-total"></strong></p>
+
+      <label class="drop" id="drop" for="receiptInput">
+        <input type="file" id="receiptInput" accept="image/*,application/pdf" class="sr-only">
+        <div class="drop__empty" id="dropEmpty">
+          <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path fill="currentColor" d="M12 3l5 5h-3v6h-4V8H7l5-5zm-8 14h16v4H4v-4z"/></svg>
+          <strong>Tap to upload receipt</strong>
+          <span>or drag &amp; drop · JPG, PNG or PDF · max <span id="maxMb"></span> MB</span>
+        </div>
+        <div class="drop__preview" id="dropPreview" hidden>
+          <img id="previewImg" alt="Receipt preview">
+          <div class="drop__pdf" id="previewPdf" hidden>
+            <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v14H6V2zm7 1.5V9h5.5L13 3.5z"/></svg>
+          </div>
+          <div class="drop__meta">
+            <span id="previewName"></span>
+            <button type="button" class="btn btn--ghost btn--sm" id="removeReceipt">Change</button>
+          </div>
+        </div>
+      </label>
+      <p class="field__err" id="receiptErr" role="alert"></p>
+
+      <label class="check">
+        <input type="checkbox" id="confirmPaid">
+        <span>I have paid <strong class="js-total"></strong> with reference <strong class="js-orderid"></strong>.</span>
+      </label>
+      <p class="muted small">Orders are confirmed after we match your receipt against our bank statement. Fake or edited receipts will be rejected.</p>
+    </section>
+
+    <!-- SUCCESS -->
+    <section class="step step--success" data-step="4" aria-labelledby="h-done" hidden>
+      <img src="assets/img/logo.png" alt="" class="success__logo" width="140" height="140">
+      <h2 id="h-done" class="step__title">Order received!</h2>
+      <p>Thank you, <span id="doneName"></span>. Your order <strong class="js-orderid"></strong> is now <span class="pill">Pending verification</span>.</p>
+      <p class="muted">We'll check your payment and confirm on WhatsApp. Keep your order ID for reference.</p>
+      <a class="btn btn--primary btn--wa" id="waBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>
+        Message us on WhatsApp
+      </a>
+      <button type="button" class="btn btn--ghost" id="newOrder">Place another order</button>
+      <p class="muted small preorder-note" id="donePreorder"></p>
+    </section>
+  </main>
+
+  <!-- Sticky footer: cart total + nav -->
+  <footer class="bar" id="bar">
+    <button type="button" class="btn btn--ghost bar__back" id="backBtn" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+    </button>
+    <div class="bar__total">
+      <span class="bar__label" id="barLabel">Total</span>
+      <strong id="barTotal">RM 0</strong>
+    </div>
+    <button type="button" class="btn btn--primary bar__next" id="nextBtn">Continue</button>
+  </footer>
+
+  <!-- Modals -->
+  <dialog class="modal" id="sizeModal">
+    <div class="modal__head">
+      <h3 id="sizeModalTitle">Size chart</h3>
+      <button type="button" class="modal__x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab is-active" data-tab="chart">Chart</button>
+      <button role="tab" class="tab" data-tab="measure">How to measure</button>
+      <button role="tab" class="tab" data-tab="finder">Find my size</button>
+    </div>
+    <div class="tabpanel" data-panel="chart">
+      <div class="table-wrap"><table id="sizeTable"></table></div>
+      <p class="muted small"><span id="sizeUnit"></span> <span id="sizeNote"></span></p>
+      <img id="sizeImg" class="size-img" alt="Pentacore jersey size chart" loading="lazy" hidden>
+    </div>
+    <div class="tabpanel" data-panel="measure" hidden>
+      <svg class="measure-svg" viewBox="0 0 200 180" aria-hidden="true">
+        <path d="M60 20 L85 12 Q100 22 115 12 L140 20 L180 45 L165 75 L145 65 L145 165 L55 165 L55 65 L35 75 L20 45 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="55" y1="72" x2="145" y2="72" stroke="var(--pink)" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+        <line x1="160" y1="14" x2="160" y2="165" stroke="var(--gold)" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+        <defs><marker id="a" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5"><circle cx="3" cy="3" r="3" fill="currentColor"/></marker></defs>
+        <text x="100" y="88" text-anchor="middle" fill="var(--pink)" font-size="11">Chest</text>
+        <text x="172" y="100" fill="var(--gold)" font-size="11" transform="rotate(90 172 100)">Length</text>
+      </svg>
+      <ol class="small">
+        <li><strong>Pit to pit:</strong> lay your best-fitting T-shirt flat and measure straight across from armpit to armpit.</li>
+        <li><strong>Length:</strong> from the highest point of the shoulder down to the hem.</li>
+        <li><strong>Sleeve</strong> (long sleeve): from the shoulder seam to the cuff.</li>
+        <li>Compare with the chart. Between sizes? Go one size up for a relaxed fit.</li>
+      </ol>
+    </div>
+    <div class="tabpanel" data-panel="finder" hidden>
+      <form id="finderForm" class="finder">
+        <div class="field-row">
+          <div class="field"><label for="fh">Height (cm)</label><input id="fh" type="number" inputmode="numeric" min="120" max="220" required></div>
+          <div class="field"><label for="fw">Weight (kg)</label><input id="fw" type="number" inputmode="numeric" min="30" max="200" required></div>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Preferred fit">
+          <label><input type="radio" name="fit" value="0" checked><span>Regular</span></label>
+          <label><input type="radio" name="fit" value="1"><span>Loose</span></label>
+        </div>
+        <button class="btn btn--primary" type="submit">Suggest my size</button>
+        <p class="finder__out" id="finderOut" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="termsModal" aria-labelledby="termsTitle">
+    <div class="modal__head">
+      <h3 id="termsTitle">Terms &amp; Conditions</h3>
+      <button type="button" class="modal__x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="terms" id="termsBody"></div>
+    <div class="terms__foot">
+      <button type="button" class="btn btn--primary btn--block" id="agreeTerms">I agree</button>
+    </div>
+  </dialog>
+
+  <dialog class="zoom" id="zoomModal" aria-label="Zoomed image">
+    <button type="button" class="modal__x zoom__x" data-close aria-label="Close">×</button>
+    <div class="zoom__stage" id="zoomStage"><img id="zoomImg" alt=""></div>
+    <p class="zoom__hint">Pinch or scroll to zoom · drag to pan · double-tap to reset</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

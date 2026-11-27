@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e0e11">
+  <title>Pentacore — Orders Admin</title>
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <div class="demo-banner" id="demoBanner" hidden>Demo mode — showing sample orders. Set <code>endpoint</code> in js/config.js to see real ones.</div>
+
+  <header class="top">
+    <img src="assets/img/logo.png" alt="" class="top__logo" width="48" height="48">
+    <div class="top__text">
+      <h1 class="top__title">PENTACORE</h1>
+      <p class="top__sub">Orders admin</p>
+    </div>
+    <button type="button" class="btn btn--ghost btn--sm top__out" id="logout" hidden>Log out</button>
+  </header>
+
+  <!-- Login -->
+  <main class="a-wrap" id="loginView">
+    <form class="a-login" id="loginForm">
+      <h2>Sign in</h2>
+      <p class="muted small">Enter the admin password set in Apps Script.</p>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <p class="field__err" id="loginErr"></p>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">Sign in</button>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <main class="a-wrap" id="dashView" hidden>
+    <div class="a-toolbar">
+      <span class="muted small" id="updated"></span>
+      <button type="button" class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
+    </div>
+
+    <section class="a-panel a-shop" id="shopPanel">
+      <div class="a-shop__state">
+        <span class="a-dot" id="shopDot"></span>
+        <div>
+          <strong id="shopTitle">Orders open</strong>
+          <p class="muted small" id="shopSub"></p>
+        </div>
+      </div>
+      <div class="a-shop__controls">
+        <button type="button" class="btn btn--sm" id="shopToggle">Close orders now</button>
+        <label class="a-shop__date">
+          <span class="small muted">Auto-close after</span>
+          <input type="date" id="closeDate">
+        </label>
+        <button type="button" class="btn btn--ghost btn--sm" id="saveDate">Save date</button>
+      </div>
+    </section>
+
+    <section class="a-stats" id="stats"></section>
+
+    <section class="a-panel">
+      <div class="a-panel__head">
+        <h3>Size totals <span class="muted small">(all orders except Rejected)</span></h3>
+        <button type="button" class="btn btn--ghost btn--sm" id="copySizes">Copy for supplier</button>
+      </div>
+      <div class="table-wrap"><table class="a-sizes" id="sizeTable"></table></div>
+    </section>
+
+    <section class="a-panel">
+      <div class="a-filters">
+        <div class="a-chips" id="chips" role="tablist"></div>
+        <input type="search" id="search" placeholder="Search name, phone or order ID" aria-label="Search orders">
+      </div>
+      <div class="a-list" id="list"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
