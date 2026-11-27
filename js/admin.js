@@ -214,7 +214,7 @@
     if (!demo) {
       const mk = (id, mins, status, name, phone, items, ful, addr) => ({
         id, submitted: new Date(Date.now() - mins * 60000).toISOString(), status, name, phone, email: '', fulfilment: ful, address: addr || '',
-        items, qty: items.reduce((s, i) => s + i.q, 0), total: items.reduce((s, i) => s + i.q * i.u, 0) + (ful === 'Postage' ? 8 : 0),
+        items, qty: items.reduce((s, i) => s + i.q, 0), total: items.reduce((s, i) => s + i.q * i.u, 0) + (ful === 'Postage' ? 7 : 0),
         receipt: 'https://drive.google.com/', notes: '', adminNotes: '',
       });
       const SS = 'Pentacore Jersey — Short Sleeve', LS = 'Pentacore Jersey — Long Sleeve';

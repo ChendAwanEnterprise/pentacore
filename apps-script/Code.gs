@@ -26,7 +26,7 @@ const SETTINGS = {
   // Keep in sync with js/config.js.
   PRICES: { 'ss-collar': 35, 'ls-round': 35 },
   SIZE_SURCHARGE: { '4XL': 5, '5XL': 5 },
-  SHIPPING: { pickup: 0, west: 8, east: 15 },
+  SHIPPING: { pickup: 0, west: 7, east: 14 },
   EAST_STATES: ['Sabah', 'Sarawak', 'W.P. Labuan'],
 
   // Optional alerts — leave empty to turn off.

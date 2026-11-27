@@ -105,7 +105,7 @@ window.CONFIG = {
     delivery: {
       label: 'Postage',
       detail: 'Tracked parcel to your address.',
-      fee: { west: 8, east: 15 }, // Semenanjung / Sabah, Sarawak, Labuan — TODO
+      fee: { west: 7, east: 14 }, // Semenanjung / Sabah, Sarawak, Labuan
     },
   },
 
