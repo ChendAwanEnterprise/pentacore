@@ -6,7 +6,7 @@ Orders are saved to a **Google Sheet**, receipts to **Google Drive**, through a 
 
 ```
 index.html            order form (customers)
-admin.html            admin panel (committee) — not linked from the form
+admin/index.html      admin panel at /admin (committee) — not linked from the form
 css/style.css         styling (brand colours are CSS variables at the top)
 css/admin.css         admin panel styling
 js/config.js          ← EDIT THIS: products, prices, size chart, fees, QR, WhatsApp, pre-order, terms, endpoint
@@ -20,7 +20,7 @@ apps-script/Code.gs   back end — runs on Google, NOT on your server
 ```
 Your server / GitHub Pages            Google (always)
 index.html  ── order + receipt ──►    Apps Script web app (Code.gs) ──► Google Sheet "Orders" tab
-admin.html  ── password ─────────►                                  └─► Drive folder (receipts)
+/admin      ── password ─────────►                                  └─► Drive folder (receipts)
 ```
 
 ## 1. Connect the back end (once, ≈10 min)
@@ -42,7 +42,7 @@ admin.html  ── password ─────────►                      
 Keep the Sheet and the receipts folder **Restricted** (Share → General access), shared only with the committee.
 
 ## 2. Admin panel
-Open `https://your-site/admin.html` and sign in with `ADMIN_PASSWORD`. It shows:
+Open `https://pentacore.chendawan.com/admin` and sign in with `ADMIN_PASSWORD`. It shows:
 - totals (orders, jerseys, payments to verify, confirmed payments)
 - **size totals per jersey** for the supplier, with a *Copy for supplier* button (Rejected orders excluded)
 - every order: items, total, pickup/postage + address, **View receipt** (opens the Drive file — you must be
@@ -55,7 +55,7 @@ After 10 wrong passwords the admin login locks for 10 minutes.
 
 ## 3. Host it
 The site is static files, so it works on any web server (cPanel, Nginx/Apache, Netlify, Vercel, GitHub Pages).
-- Upload: `index.html`, `admin.html`, `css/`, `js/`, `assets/` (Code.gs is not needed on the server).
+- Upload: `index.html`, `admin/`, `css/`, `js/`, `assets/` (Code.gs is not needed on the server).
 - Needs **HTTPS** (phones block uploads/Save QR on plain http) and a public address.
 - Safe to push to GitHub: there are no passwords or keys in the repo. `.gitignore` skips the large design
   originals in the project root. The Sheet ID, folder ID and `/exec` URL are visible but only work with your
