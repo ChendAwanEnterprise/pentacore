@@ -17,7 +17,7 @@ window.CONFIG = {
   endpoint: 'https://script.google.com/macros/s/AKfycbyvUgyuJvjzJX7FcM1AoOjmBH6fIGKWibM6AdGmVejWWUon8r3J0ww84RDS0_JtDfjtWQ/exec',
 
   payment: {
-    qrImage: 'assets/img/qr-duitnow.jpg',
+    qrImage: 'assets/img/qr-duitnow.webp',
     accountName: 'Afif Zuhdi Bin Suhardi',
     bank: 'DuitNow QR',
     qrShowsName: true, // the QR image already shows the account name, so the caption is hidden
