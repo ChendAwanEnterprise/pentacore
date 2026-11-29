@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#0e0e11">
   <title>Pentacore Jersey — Order</title>
   <meta name="description" content="Order the official Pentacore jersey — SULAM FSKM UiTM Jasin 2026/2027.">
-  <link rel="icon" href="assets/img/logo.png">
+  <link rel="icon" href="assets/img/logo-96.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div class="demo-banner" id="demoBanner" hidden>Demo mode — orders are not saved. Set <code>endpoint</code> in js/config.js.</div>
 
   <header class="top">
-    <img src="assets/img/logo.png" alt="Pentacore logo" class="top__logo" width="56" height="56">
+    <img src="assets/img/logo-96.webp" alt="Pentacore logo" class="top__logo" width="40" height="45">
     <div class="top__text">
       <h1 class="top__title">PENTACORE</h1>
       <p class="top__sub" id="eventName"></p>
@@ -37,7 +37,7 @@
     <!-- STEP 1: PRODUCTS -->
     <section class="step" data-step="0" aria-labelledby="h-products">
       <div class="hero">
-        <img src="assets/img/poster.jpg" alt="Pentacore jersey poster — Project Netizen Hero, short and long sleeve" width="1200" height="1112" id="poster">
+        <img src="assets/img/poster-640.webp" srcset="assets/img/poster-640.webp 640w, assets/img/poster-1080.webp 1080w" sizes="(min-width: 720px) 688px, 100vw" data-zoom="assets/img/poster-1080.webp" alt="Pentacore jersey poster — Project Netizen Hero, short and long sleeve" width="1080" height="1001" fetchpriority="high" id="poster">
       </div>
       <div class="preorder" id="preorderBox"></div>
       <h2 id="h-products" class="step__title">Choose your jersey</h2>
@@ -130,7 +130,7 @@
         </div>
 
         <figure class="qr">
-          <img id="qrImg" alt="DuitNow QR code for payment" width="280" height="280">
+          <img id="qrImg" alt="DuitNow QR code for payment" width="640" height="640">
           <figcaption id="qrCaption"></figcaption>
         </figure>
         <button type="button" class="btn btn--ghost" id="saveQr">Save QR to phone</button>
@@ -178,7 +178,7 @@
     <!-- SUCCESS -->
     <section class="step step--success" data-step="4" aria-labelledby="h-done" hidden>
       <div class="ty__badge" aria-hidden="true">
-        <img src="assets/img/logo.png" alt="" class="ty__logo" width="96" height="96">
+        <img src="assets/img/logo-192.webp" alt="" class="ty__logo" width="64" height="72" loading="lazy">
         <span class="ty__tick"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
       <p class="ty__eyebrow">Order received</p>
@@ -291,7 +291,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=4"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

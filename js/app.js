@@ -809,7 +809,7 @@
     });
     $$('#sizeModal .tab').forEach((t) => t.addEventListener('click', () => setTab(t.dataset.tab)));
     $('#sizeImg').addEventListener('click', (e) => openZoom(e.target.src, 'Pentacore jersey size chart'));
-    $('#poster').addEventListener('click', (e) => openZoom(e.target.src, e.target.alt));
+    $('#poster').addEventListener('click', (e) => openZoom(e.target.dataset.zoom || e.target.currentSrc || e.target.src, e.target.alt));
 
     // Terms & conditions
     document.addEventListener('click', (e) => {

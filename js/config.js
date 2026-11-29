@@ -17,10 +17,10 @@ window.CONFIG = {
   endpoint: 'https://script.google.com/macros/s/AKfycbyeqi8l-C1dUdfERbwfjJ307-Pm5TO6Se_X97ro7upSl0XqBdUPiPpLSayH2beN5r5u7g/exec',
 
   payment: {
-    qrImage: 'assets/img/qr-duitnow.webp',
+    qrImage: 'assets/img/qr-duitnow.png',
     accountName: 'Afif Zuhdi Bin Suhardi',
     bank: 'DuitNow QR',
-    qrShowsName: true, // the QR image already shows the account name, so the caption is hidden
+    qrShowsName: false, // the cropped QR has no label, so show 'DuitNow QR · account name' under it
   },
 
   receipt: {
@@ -49,8 +49,8 @@ window.CONFIG = {
           name: 'Core Black',
           hex: '#141416',
           views: [
-            { label: 'Front', src: 'assets/img/ss-front-800.jpg', zoom: 'assets/img/ss-front-1800.jpg' },
-            { label: 'Back',  src: 'assets/img/ss-back-800.jpg',  zoom: 'assets/img/ss-back-1800.jpg' },
+            { label: 'Front', src: 'assets/img/ss-front-720.webp', zoom: 'assets/img/ss-front-1600.webp' },
+            { label: 'Back',  src: 'assets/img/ss-back-720.webp',  zoom: 'assets/img/ss-back-1600.webp' },
           ],
           // Optional layers — add when the assets exist:
           // model: 'assets/3d/ss-collar.glb',          // <model-viewer> 3D tab (aim for 1–3 MB, Draco)
@@ -72,8 +72,8 @@ window.CONFIG = {
           name: 'Core Black',
           hex: '#141416',
           views: [
-            { label: 'Front', src: 'assets/img/ls-front-800.jpg', zoom: 'assets/img/ls-front-1800.jpg' },
-            { label: 'Back',  src: 'assets/img/ls-back-800.jpg',  zoom: 'assets/img/ls-back-1800.jpg' },
+            { label: 'Front', src: 'assets/img/ls-front-720.webp', zoom: 'assets/img/ls-front-1600.webp' },
+            { label: 'Back',  src: 'assets/img/ls-back-720.webp',  zoom: 'assets/img/ls-back-1600.webp' },
           ],
         },
       ],
@@ -86,7 +86,7 @@ window.CONFIG = {
     jersey: {
       title: 'Pentacore Jersey Size Chart',
       unit: 'in',
-      image: 'assets/img/size-chart.jpg',
+      image: 'assets/img/size-chart.webp',
       columns: ['Size', 'Pit to pit', 'Length'],
       rows: [
         ['XS', 18, 26], ['S', 19, 27], ['M', 20, 28], ['L', 21, 29], ['XL', 22, 30],
