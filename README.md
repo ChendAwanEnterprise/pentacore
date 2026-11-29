@@ -20,14 +20,14 @@ apps-script/Code.gs   back end — runs on Google, NOT on your server
 ```
 Your server / GitHub Pages            Google (always)
 index.html  ── order + receipt ──►    Apps Script web app (Code.gs) ──► Google Sheet "Orders" tab
-/admin      ── password ─────────►                                  └─► Drive folder (receipts)
+/admin ─ server login ─► /admin/api relay (adds ADMIN_API_KEY) ─►  └─► Drive folder (receipts)
 ```
 
 ## 1. Connect the back end (once, ≈10 min)
 `apps-script/Code.gs` already contains the Pentacore Sheet ID, Drive folder ID, prices and postage.
 1. Open the Google Sheet → **Extensions → Apps Script** → delete the sample code → paste all of `apps-script/Code.gs` → Save.
-2. **Set the admin password** (kept out of the code so it's safe on GitHub):
-   ⚙ **Project Settings → Script properties → Add script property** → `ADMIN_PASSWORD` = your password → Save.
+2. **Set the admin API key** (kept out of the code so it's safe on GitHub):
+   ⚙ **Project Settings → Script properties → Add script property** → `ADMIN_API_KEY` = the key in `/etc/pentacore/admin-api.env` on the server → Save.
 3. Choose `setup` in the function dropdown → **▶ Run** → allow permissions
    ("Google hasn't verified this app" → **Advanced → Go to … → Allow** — it's your own script).
    This creates the **Orders** and **Stock** tabs.
@@ -42,7 +42,7 @@ index.html  ── order + receipt ──►    Apps Script web app (Code.gs) �
 Keep the Sheet and the receipts folder **Restricted** (Share → General access), shared only with the committee.
 
 ## 2. Admin panel
-Open `https://pentacore.chendawan.com/admin` and sign in with `ADMIN_PASSWORD`. It shows:
+Open `https://pentacore.chendawan.com/admin` and sign in with the server login (browser pop-up). It shows:
 - totals (orders, jerseys, payments to verify, confirmed payments)
 - **size totals per jersey** for the supplier, with a *Copy for supplier* button (Rejected orders excluded)
 - every order: items, total, pickup/postage + address, **View receipt** (opens the Drive file — you must be
@@ -51,7 +51,7 @@ Open `https://pentacore.chendawan.com/admin` and sign in with `ADMIN_PASSWORD`. 
 - filter by status and search by name / phone / order ID
 
 Status flow: *Pending verification → Confirmed → Completed*, or *Rejected*. Changes are written to the Sheet.
-After 10 wrong passwords the admin login locks for 10 minutes.
+The page talks to `/admin/api` on the server (systemd `pentacore-admin-api`), which adds `ADMIN_API_KEY` and calls Apps Script; the key never reaches the browser. Changes are logged in the Audit tab.
 
 ## 3. Host it
 The site is static files, so it works on any web server (cPanel, Nginx/Apache, Netlify, Vercel, GitHub Pages).

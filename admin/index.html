@@ -22,25 +22,11 @@
       <h1 class="top__title">PENTACORE</h1>
       <p class="top__sub">Orders admin</p>
     </div>
-    <button type="button" class="btn btn--ghost btn--sm top__out" id="logout" hidden>Log out</button>
   </header>
 
   <!-- Login -->
-  <main class="a-wrap" id="loginView">
-    <form class="a-login" id="loginForm">
-      <h2>Sign in</h2>
-      <p class="muted small">Enter the admin password set in Apps Script.</p>
-      <div class="field">
-        <label for="pw">Password</label>
-        <input id="pw" type="password" autocomplete="current-password" required>
-        <p class="field__err" id="loginErr"></p>
-      </div>
-      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">Sign in</button>
-    </form>
-  </main>
-
   <!-- Dashboard -->
-  <main class="a-wrap" id="dashView" hidden>
+  <main class="a-wrap" id="dashView">
     <div class="a-toolbar">
       <span class="muted small" id="updated"></span>
       <button type="button" class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
@@ -88,6 +74,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../js/config.js?v=3"></script>
-  <script src="../js/admin.js?v=5"></script>
+  <script src="../js/admin.js?v=6"></script>
 </body>
 </html>

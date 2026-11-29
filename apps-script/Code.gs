@@ -6,7 +6,7 @@
  *  2. SHEET_ID and RECEIPT_FOLDER_ID below are already filled in for the Pentacore Sheet and folder.
  *     (To use a different Sheet or folder, replace the IDs from their URLs.)
  *  3. Project Settings (⚙) → Script properties:
- *       ADMIN_PASSWORD      long random password (16+ characters)
+ *       ADMIN_API_KEY       the key from the Pentacore server (/etc/pentacore/admin-api.env)
  *       TELEGRAM_BOT_TOKEN  token from BotFather (optional, for alerts)
  *  4. Run `setup` once from the editor (▶) and accept the permissions.
  *     This creates the "Orders", "Stock" and "Audit" tabs.
@@ -19,11 +19,11 @@
  * Security model
  *  - Customers can only submit orders. Everything is re-validated here: prices, product names,
  *    colours, sizes, states and totals come from SETTINGS, never from the browser.
- *  - Admin: the password is sent once (op "login") and exchanged for a random session token that
- *    expires after SESSION_MINUTES of inactivity. The password is never stored in the browser.
+ *  - Admin: only the Pentacore server can call the admin API. The admin page sits behind the
+ *    server's login and reaches Google through /admin/api, which adds ADMIN_API_KEY.
  *  - Every text value written to the Sheet is neutralised so it can't run as a formula.
  *  - Receipts: only JPG/PNG/WEBP/HEIC/PDF, checked by file signature, saved privately in Drive.
- *  - Admin logins, failed logins, status and shop changes are written to the "Audit" tab.
+ *  - Status, note and shop changes are written to the "Audit" tab with who made them.
  */
 
 const SETTINGS = {
@@ -54,10 +54,6 @@ const SETTINGS = {
   MAX_QTY_PER_ORDER: 100,
   ORDER_RATE: { max: 30, windowSec: 600 },   // at most 30 orders per 10 min for the whole shop (anti-spam)
 
-  // Admin security
-  SESSION_MINUTES: 120,         // admin is signed out after this long without activity
-  LOGIN_MAX_FAILS: 10,          // wrong passwords allowed per LOGIN_LOCK_MIN...
-  LOGIN_LOCK_MIN: 15,           // ...before admin login is locked for this many minutes
 
   // Optional alerts — leave empty to turn off.
   NOTIFY_EMAIL: '',             // e.g. 'orders@yourdomain.com'
@@ -72,7 +68,7 @@ const HEADERS = [
   'Receipt', 'Notes', 'T&C agreed', 'Admin notes', 'Items (data)',
 ];
 const STATUSES = ['Pending verification', 'Confirmed', 'Completed', 'Rejected'];
-const AUDIT_HEADERS = ['Time', 'Event', 'Order ID', 'Details'];
+const AUDIT_HEADERS = ['Time', 'Event', 'Order ID', 'Details', 'By'];
 const RECEIPT_TYPES = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
   'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf',
@@ -108,9 +104,8 @@ function setup() {
   sh.hideColumns(HEADERS.indexOf('Items (data)') + 1); // used by the admin panel's size totals
   auditSheet_();
 
-  const pass = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
-  if (!pass) console.warn('No admin password yet: Project Settings → Script properties → add ADMIN_PASSWORD.');
-  else if (pass.length < 16) console.warn('ADMIN_PASSWORD is short (' + pass.length + ' chars). Use 16+ random characters.');
+  const key = PropertiesService.getScriptProperties().getProperty('ADMIN_API_KEY') || '';
+  if (key.length < 32) console.warn('ADMIN_API_KEY missing or short: Project Settings → Script properties → add the key from the server.');
 }
 
 /* ---------- HTTP ---------- */
@@ -290,47 +285,20 @@ function decodeReceipt_(rc) {
 }
 
 /* ---------- Admin panel API ----------
- * The admin password is NOT in this file (so the code is safe on GitHub).
- * Set it in Apps Script: Project Settings (⚙) → Script properties → Add → ADMIN_PASSWORD = your password.
+ * Only the Pentacore server may call this. The admin page talks to /admin/api on the server
+ * (behind its own login), and the server adds ADMIN_API_KEY to each request. The key lives in
+ * Script properties and on the server, never in the browser or on GitHub.
  *
- *   { action:'admin', op:'login',  password }      → { ok, token, expiresIn }
- *   { action:'admin', op:'list'|'shop'|'update'|'logout', token, ... }
+ *   { action:'admin', op:'list'|'shop'|'update', key, by, ... }
  */
 function admin_(req) {
-  const cache = CacheService.getScriptCache();
-
-  if (req.op === 'login') {
-    const pass = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
-    if (!pass) return { ok: false, error: 'Admin password is not set. Add ADMIN_PASSWORD in Apps Script → Project Settings → Script properties.' };
-
-    const fails = Number(cache.get('admin_fails') || 0);
-    if (fails >= SETTINGS.LOGIN_MAX_FAILS) {
-      return { ok: false, error: 'Too many wrong passwords. Admin login is locked for ' + SETTINGS.LOGIN_LOCK_MIN + ' minutes.' };
-    }
-    Utilities.sleep(400 + Math.floor(Math.random() * 400)); // same delay for right and wrong, slows guessing
-    if (!safeEqual_(String(req.password || ''), pass)) {
-      const n = fails + 1;
-      cache.put('admin_fails', String(n), SETTINGS.LOGIN_LOCK_MIN * 60);
-      audit_('Login failed', '', 'Attempt ' + n + ' of ' + SETTINGS.LOGIN_MAX_FAILS);
-      if (n === SETTINGS.LOGIN_MAX_FAILS) {
-        try { telegram_('⚠️ Pentacore admin login locked after ' + n + ' wrong passwords. If this wasn’t you, change ADMIN_PASSWORD.'); } catch (e) { console.error(e); }
-      }
-      return { ok: false, error: 'Wrong password', auth: false };
-    }
-    cache.remove('admin_fails');
-    const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-    cache.put('admin_sess_' + sha256_(token), '1', SETTINGS.SESSION_MINUTES * 60);
-    audit_('Login', '', '');
-    return { ok: true, token: token, expiresIn: SETTINGS.SESSION_MINUTES * 60 };
+  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_API_KEY') || '';
+  if (expected.length < 32) return { ok: false, error: 'Admin is not set up: add ADMIN_API_KEY in Apps Script → Project Settings → Script properties.' };
+  if (!safeEqual_(String(req.key || ''), expected)) {
+    Utilities.sleep(500);
+    return { ok: false, error: 'Not authorised', auth: false };
   }
-
-  // Every other op needs a valid session token.
-  const token = String(req.token || '');
-  const key = /^[a-f0-9]{64}$/.test(token) ? 'admin_sess_' + sha256_(token) : '';
-  if (!key || !cache.get(key)) return { ok: false, error: 'Session expired. Please sign in again.', auth: false };
-
-  if (req.op === 'logout') { cache.remove(key); audit_('Logout', '', ''); return { ok: true }; }
-  cache.put(key, '1', SETTINGS.SESSION_MINUTES * 60); // sliding expiry
+  ADMIN_USER_ = text_(req.by, 40) || 'admin';
 
   const sh = book_().getSheetByName(SETTINGS.ORDERS_SHEET);
   if (req.op === 'list') return { ok: true, orders: readOrders_(sh), statuses: STATUSES, shop: shop_() };
@@ -489,8 +457,9 @@ function auditSheet_() {
   return a;
 }
 
+let ADMIN_USER_ = '';
 function audit_(event, orderId, details) {
-  try { auditSheet_().appendRow([new Date(), event, orderId || '', cell_(text_(details, 300))]); }
+  try { auditSheet_().appendRow([new Date(), event, orderId || '', cell_(text_(details, 300)), cell_(ADMIN_USER_)]); }
   catch (e) { console.error('audit: ' + e); }
 }
 

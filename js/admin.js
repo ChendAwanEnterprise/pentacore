@@ -1,12 +1,13 @@
-/* Pentacore admin panel — reads/updates orders through the Apps Script web app */
+/* Pentacore admin panel — reads/updates orders through /admin/api on this server.
+ * The page is behind the server login; the server adds the secret key and calls Apps Script. */
 (() => {
   'use strict';
   const C = window.CONFIG;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rm = (n) => `RM ${Number(n || 0).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
-  const TOKEN_KEY = 'pentacore-admin-token'; // short-lived session token, never the password
-  sessionStorage.removeItem('pentacore-admin-pw'); // clear the old stored password from earlier versions
+  ['pentacore-admin-pw', 'pentacore-admin-token'].forEach((k) => sessionStorage.removeItem(k)); // left by older versions
+  const ADMIN_API = '/admin/api';
   const DEMO = !C.endpoint;
   const STATUSES = ['Pending verification', 'Confirmed', 'Completed', 'Rejected'];
   const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
@@ -19,22 +20,22 @@
   /* ---------- API ---------- */
   async function api(op, extra = {}) {
     if (DEMO) return demoApi(op, extra);
-    const res = await fetch(C.endpoint, {
+    const res = await fetch(ADMIN_API, {
       method: 'POST',
-      body: JSON.stringify({ action: 'admin', op, token: sessionStorage.getItem(TOKEN_KEY) || '', ...extra }),
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Pentacore-Admin': '1' },
+      body: JSON.stringify({ op, ...extra }),
     });
-    const data = await res.json();
-    if (data.auth === false) { clearSession(); throw new Error(data.error || 'Please sign in again'); }
+    if (res.status === 401) throw new Error('Server login expired. Please reload the page and sign in.');
+    let data;
+    try { data = await res.json(); } catch { throw new Error('Unexpected reply from the server (' + res.status + ').'); }
+    if (data.auth === false) throw new Error('The server is not authorised with Google. Check ADMIN_API_KEY in Apps Script.');
     if (!data.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
 
   /* ---------- Views ---------- */
-  function showDash(on) {
-    $('#loginView').hidden = on;
-    $('#dashView').hidden = !on;
-    $('#logout').hidden = !on;
-  }
+  function showDash(on) { $('#dashView').hidden = !on; }
 
   async function load() {
     $('#refresh').classList.add('is-loading');
@@ -200,12 +201,6 @@
     navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Copied size totals'), () => toast('Copy failed', true));
   }
 
-  function clearSession() { sessionStorage.removeItem(TOKEN_KEY); orders = []; showDash(false); $('#pw').value = ''; }
-  function logout() {
-    if (!DEMO && sessionStorage.getItem(TOKEN_KEY)) api('logout').catch(() => {});
-    setTimeout(clearSession, 0);
-  }
-
   let toastTimer;
   function toast(msg, err) {
     const t = $('#toast');
@@ -249,29 +244,6 @@
 
   /* ---------- Events ---------- */
   $('#demoBanner').hidden = !DEMO;
-  $('#loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = $('#loginBtn');
-    btn.classList.add('is-loading'); btn.disabled = true;
-    $('#loginErr').textContent = '';
-    try {
-      if (!DEMO) {
-        const login = await api('login', { password: $('#pw').value });
-        if (!login.token) throw new Error('Sign-in failed. Please refresh the page and try again.');
-        sessionStorage.setItem(TOKEN_KEY, login.token);
-      }
-      $('#pw').value = '';
-      const data = await api('list');
-      orders = data.orders || [];
-      if (data.shop) shop = data.shop;
-      showDash(true); render();
-      $('#updated').textContent = `Updated ${new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' })}`;
-    } catch (err) {
-      sessionStorage.removeItem(TOKEN_KEY);
-      $('#loginErr').textContent = err.message;
-    } finally { btn.classList.remove('is-loading'); btn.disabled = false; }
-  });
-  $('#logout').addEventListener('click', logout);
   $('#refresh').addEventListener('click', load);
   $('#copySizes').addEventListener('click', copySizes);
   $('#shopToggle').addEventListener('click', () => {
@@ -292,6 +264,6 @@
     if (e.target.matches('[data-note]')) saveNote(e.target.closest('.a-order').dataset.id, e.target.value.trim());
   });
 
-  // Stay signed in for this browser tab
-  if (!DEMO && sessionStorage.getItem(TOKEN_KEY)) { showDash(true); load(); }
+  // Already signed in through the server login: load straight away.
+  showDash(true); load();
 })();
