@@ -14,7 +14,7 @@ window.CONFIG = {
 
   // Google Apps Script web-app URL (ends in /exec). Leave empty for DEMO MODE:
   // the form works end to end but nothing is saved.
-  endpoint: 'https://script.google.com/macros/s/AKfycbyvUgyuJvjzJX7FcM1AoOjmBH6fIGKWibM6AdGmVejWWUon8r3J0ww84RDS0_JtDfjtWQ/exec',
+  endpoint: 'https://script.google.com/macros/s/AKfycbyeqi8l-C1dUdfERbwfjJ307-Pm5TO6Se_X97ro7upSl0XqBdUPiPpLSayH2beN5r5u7g/exec',
 
   payment: {
     qrImage: 'assets/img/qr-duitnow.webp',
