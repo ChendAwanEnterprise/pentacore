@@ -5,7 +5,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rm = (n) => `RM ${Number(n || 0).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
-  const PW_KEY = 'pentacore-admin-pw';
+  const TOKEN_KEY = 'pentacore-admin-token'; // short-lived session token, never the password
+  sessionStorage.removeItem('pentacore-admin-pw'); // clear the old stored password from earlier versions
   const DEMO = !C.endpoint;
   const STATUSES = ['Pending verification', 'Confirmed', 'Completed', 'Rejected'];
   const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
@@ -20,10 +21,10 @@
     if (DEMO) return demoApi(op, extra);
     const res = await fetch(C.endpoint, {
       method: 'POST',
-      body: JSON.stringify({ action: 'admin', op, password: sessionStorage.getItem(PW_KEY) || '', ...extra }),
+      body: JSON.stringify({ action: 'admin', op, token: sessionStorage.getItem(TOKEN_KEY) || '', ...extra }),
     });
     const data = await res.json();
-    if (data.auth === false) { logout(); throw new Error('Wrong password'); }
+    if (data.auth === false) { clearSession(); throw new Error(data.error || 'Please sign in again'); }
     if (!data.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
@@ -199,7 +200,11 @@
     navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Copied size totals'), () => toast('Copy failed', true));
   }
 
-  function logout() { sessionStorage.removeItem(PW_KEY); orders = []; showDash(false); $('#pw').value = ''; }
+  function clearSession() { sessionStorage.removeItem(TOKEN_KEY); orders = []; showDash(false); $('#pw').value = ''; }
+  function logout() {
+    if (!DEMO && sessionStorage.getItem(TOKEN_KEY)) api('logout').catch(() => {});
+    setTimeout(clearSession, 0);
+  }
 
   let toastTimer;
   function toast(msg, err) {
@@ -249,15 +254,20 @@
     const btn = $('#loginBtn');
     btn.classList.add('is-loading'); btn.disabled = true;
     $('#loginErr').textContent = '';
-    sessionStorage.setItem(PW_KEY, $('#pw').value);
     try {
+      if (!DEMO) {
+        const login = await api('login', { password: $('#pw').value });
+        if (!login.token) throw new Error('Sign-in failed. Please refresh the page and try again.');
+        sessionStorage.setItem(TOKEN_KEY, login.token);
+      }
+      $('#pw').value = '';
       const data = await api('list');
       orders = data.orders || [];
       if (data.shop) shop = data.shop;
       showDash(true); render();
       $('#updated').textContent = `Updated ${new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' })}`;
     } catch (err) {
-      sessionStorage.removeItem(PW_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
       $('#loginErr').textContent = err.message;
     } finally { btn.classList.remove('is-loading'); btn.disabled = false; }
   });
@@ -283,5 +293,5 @@
   });
 
   // Stay signed in for this browser tab
-  if (sessionStorage.getItem(PW_KEY)) { showDash(true); load(); }
+  if (!DEMO && sessionStorage.getItem(TOKEN_KEY)) { showDash(true); load(); }
 })();
