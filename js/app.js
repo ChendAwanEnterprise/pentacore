@@ -450,7 +450,6 @@
         subtotal: subtotal(),
         shipping: shippingFee(),
         total: total(),
-        notes: d.notes.trim(),
         agreedTerms: state.agreedTerms,
         receipt: { name: receipt.file.name, type: receipt.file.type || 'application/octet-stream', data: await toBase64(receipt.file) },
       };
@@ -469,7 +468,8 @@
       }
       if (!result.ok) throw new Error(result.error || 'Something went wrong');
 
-      state.lastOrder = { orderId: result.orderId || payload.orderId, name: payload.customer.name, total: payload.total, items: payload.items };
+      state.lastOrder = { orderId: result.orderId || payload.orderId, name: payload.customer.name, total: payload.total, items: payload.items,
+        fulfilment: payload.fulfilment, shipping: payload.shipping, state: payload.address ? payload.address.state : '' };
       state.cart = [];
       state.orderId = null;
       state.agreedTerms = null; // each order must agree again
@@ -490,9 +490,14 @@
     if (!o) return;
     $('#doneName').textContent = o.name.split(' ')[0];
     $$('.js-orderid').forEach((e) => (e.textContent = o.orderId));
-    const items = o.items.map((i) => `${i.qty}x ${i.name.replace(/^Pentacore Jersey — /, '')} (${i.size})`).join(', ');
-    const text = `Hi ${C.brand.name}! I just placed order ${o.orderId} — ${items}. Total ${fmt(o.total)}. Receipt uploaded. Thank you!`;
-    $('#waBtn').href = `https://wa.me/${C.brand.whatsapp}?text=${encodeURIComponent(text)}`;
+    $('#doneItems').innerHTML = o.items.map((i) => `<li><span>${i.qty}× ${esc(i.name.replace(/^Pentacore Jersey — /, ''))} <em>${esc(i.colour || '')} · ${esc(i.size)}</em></span><span>${fmt(i.qty * i.unitPrice)}</span></li>`).join('');
+    const post = o.fulfilment === 'delivery';
+    $('#doneFulfil').textContent = post ? `Postage${o.state ? ` (${o.state})` : ''}` : 'Self pickup';
+    $('#doneShip').textContent = o.shipping ? fmt(o.shipping) : 'Free';
+    $('#doneTotal').textContent = fmt(o.total);
+    $('#doneProduction').textContent = `Starts after the pre-order closes${P.closeDate ? ` on ${closeText()}` : ''}; ready approx. ${P.productionTime || 'a few weeks'} after closing.`;
+    $('#doneLastTitle').textContent = post ? 'Postage' : 'Pickup';
+    $('#doneLast').textContent = post ? 'We’ll post it to the address you gave us.' : (C.fulfilment.pickup.detail || 'We’ll let you know when it’s ready to collect.');
   }
 
   /* ---------------- Navigation ---------------- */
@@ -790,6 +795,11 @@
       const n = e.state?.step ?? 0;
       if (state.step === 4) return goTo(0, { pop: true });
       goTo(Math.min(n, state.step), { pop: true });
+    });
+    $('#copyOrderId').addEventListener('click', async (e) => {
+      const id = state.lastOrder && state.lastOrder.orderId; if (!id) return;
+      try { await navigator.clipboard.writeText(id); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1500); }
+      catch { toast('Copy failed. Please note it down.', true); }
     });
     $('#newOrder').addEventListener('click', () => { state.lastOrder = null; $('#confirmPaid').checked = false; goTo(0); renderProducts(); renderCart(); });
 
